@@ -1,0 +1,14 @@
+title: Versus Social Monetization
+description: System automatycznego generowania, publikowania i monetyzacji treści. Cel: 100 EUR/dzień z reklam.
+baseurl: "/versus-social-monetization"
+url: "https://dremaus.github.io"
+
+include:
+  - quiz-site
+  - docs
+
+exclude:
+  - README.md
+  - HARMONOGRAM_MONETYZACJI.md
+  - engine/
+  - .github/
