@@ -24,6 +24,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate quiz pages
+        run: |
+          cd engine
+          python generate_site.py
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
         with:
@@ -32,7 +42,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ./quiz-site
 
       - name: Deploy to GitHub Pages
         id: deployment
