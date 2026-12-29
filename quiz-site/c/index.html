@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Categories – QuizVerse</title>
+<meta name="description" content="Browse all quiz categories. Test your knowledge in science, history, geography and more.">
+<link rel="canonical" href="https://dremaus.github.io/versus-social-monetization/c/">
+<style>
+:root {
+  --primary: #6C5CE7;
+  --bg: #0F0F23;
+  --card: #1A1A3E;
+  --text: #E8E8F0;
+  --text-muted: #9898B8;
+  --radius: 16px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+h1 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--primary), #A29BFE);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid rgba(108, 92, 231, 0.2);
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(108, 92, 231, 0.3);
+}
+.card-emoji {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.card-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧠 Quiz Categories</h1>
+  <p class="subtitle">Choose your challenge. 10 categories, 80+ questions.</p>
+  <div class="grid">
+    <a class="card" href="general-knowledge/">
+      <div class="card-emoji">🧠</div>
+      <div class="card-title">General Knowledge</div>
+      <div class="card-desc">The classic mixed bag. Trivia from every corner of the world.</div>
+    </a>
+    <a class="card" href="science/">
+      <div class="card-emoji">🔬</div>
+      <div class="card-title">Science</div>
+      <div class="card-desc">Physics, chemistry and biology basics that never stop surprising people.</div>
+    </a>
+    <a class="card" href="history/">
+      <div class="card-emoji">📜</div>
+      <div class="card-title">History</div>
+      <div class="card-desc">From ancient empires to modern milestones. The past is full of surprises.</div>
+    </a>
+    <a class="card" href="geography/">
+      <div class="card-emoji">🌍</div>
+      <div class="card-title">Geography</div>
+      <div class="card-desc">Countries, capitals, rivers and mountains. Know your world.</div>
+    </a>
+    <a class="card" href="pop-culture/">
+      <div class="card-emoji">🎬</div>
+      <div class="card-title">Pop Culture</div>
+      <div class="card-desc">Movies, music, celebrities and trends. Stay current or get schooled.</div>
+    </a>
+    <a class="card" href="technology/">
+      <div class="card-emoji">💻</div>
+      <div class="card-title">Technology</div>
+      <div class="card-desc">Gadgets, programming, AI and the future. Tech moves fast—keep up.</div>
+    </a>
+    <a class="card" href="sports/">
+      <div class="card-emoji">⚽</div>
+      <div class="card-title">Sports</div>
+      <div class="card-desc">Football, basketball, Olympics and more. For the fans and the stats nerds.</div>
+    </a>
+    <a class="card" href="literature/">
+      <div class="card-emoji">📚</div>
+      <div class="card-title">Literature</div>
+      <div class="card-desc">Classic novels, famous authors and literary trivia. Books never go out of style.</div>
+    </a>
+    <a class="card" href="art/">
+      <div class="card-emoji">🎨</div>
+      <div class="card-title">Art</div>
+      <div class="card-desc">Paintings, sculptures, movements and masters. Visual culture through the ages.</div>
+    </a>
+    <a class="card" href="music/">
+      <div class="card-emoji">🎵</div>
+      <div class="card-title">Music</div>
+      <div class="card-desc">Genres, instruments, legends and theory. From Bach to Beyoncé.</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>
