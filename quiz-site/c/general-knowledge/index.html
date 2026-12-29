@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Knowledge Quiz – QuizVerse</title>
+<meta name="description" content="Test your general knowledge with 8 trivia questions. Can you get a perfect score?">
+<link rel="canonical" href="https://dremaus.github.io/versus-social-monetization/c/general-knowledge/">
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+(function(){
+  var stored = null;
+  try { stored = localStorage.getItem('qv_consent'); } catch(e) {}
+  window.qvConsent = stored ? JSON.parse(stored) : null;
+  if (window.qvConsent && window.qvConsent.analytics) {
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+  }
+  window.qvTrack = function(name, params){
+    if (!window.qvConsent || !window.qvConsent.analytics) return;
+    gtag('event', name, params || {});
+  };
+  window.qvAdsAllowed = function(){
+    return !!(window.qvConsent && window.qvConsent.ads);
+  };
+})();
+</script>
+<style>
+:root {
+  --primary: #6C5CE7;
+  --primary-dark: #5A4BD1;
+  --success: #00B894;
+  --danger: #FF7675;
+  --warning: #FDCB6E;
+  --bg: #0F0F23;
+  --card: #1A1A3E;
+  --text: #E8E8F0;
+  --text-muted: #9898B8;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+.header {
+  text-align: center;
+  padding: 24px 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+.header h1 {
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--primary), #A29BFE);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.ad-banner {
+  width: 100%;
+  max-width: 728px;
+  height: 90px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, #1a1a3e, #252550);
+  border: 1px dashed #6C5CE7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 8px;
+}
+.ad-banner.hidden { display: none; }
+.quiz-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 720px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.start-screen { text-align: center; }
+.start-screen h2 { margin-bottom: 8px; font-size: 1.4rem; }
+.start-screen .category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0;
+}
+.category-tag {
+  background: rgba(108, 92, 231, 0.2);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+.start-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108, 92, 231, 0.4);
+}
+.quiz-screen { display: none; }
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(108, 92, 231, 0.2);
+  border-radius: 3px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #A29BFE);
+  transition: width 0.3s ease;
+}
+.question-number {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+.question-text {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+.answers-grid {
+  display: grid;
+  gap: 12px;
+}
+.answer-btn {
+  background: rgba(108, 92, 231, 0.1);
+  border: 2px solid rgba(108, 92, 231, 0.3);
+  color: var(--text);
+  padding: 16px 20px;
+  border-radius: 12px;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.answer-btn:hover {
+  background: rgba(108, 92, 231, 0.2);
+  border-color: var(--primary);
+}
+.answer-btn.correct {
+  background: rgba(0, 184, 148, 0.2);
+  border-color: var(--success);
+}
+.answer-btn.wrong {
+  background: rgba(255, 118, 117, 0.2);
+  border-color: var(--danger);
+}
+.answer-btn.disabled { pointer-events: none; }
+.explanation {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(108, 92, 231, 0.1);
+  border-radius: 12px;
+  border-left: 4px solid var(--primary);
+}
+.explanation-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+.explanation-text {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.next-btn {
+  margin-top: 20px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: none;
+}
+.result-screen { display: none; text-align: center; }
+.result-emoji { font-size: 4rem; margin-bottom: 16px; }
+.result-title { font-size: 1.8rem; margin-bottom: 8px; }
+.result-score { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 24px; }
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.action-btn {
+  background: rgba(108, 92, 231, 0.2);
+  color: var(--text);
+  border: 2px solid var(--primary);
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.action-btn:hover {
+  background: rgba(108, 92, 231, 0.3);
+}
+.ad-inline {
+  width: 100%;
+  max-width: 300px;
+  height: 250px;
+  margin: 20px auto;
+  background: linear-gradient(135deg, #1a1a3e, #252550);
+  border: 1px dashed #6C5CE7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 8px;
+}
+.ad-inline.hidden { display: none; }
+.back-link {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.back-link:hover { color: var(--primary); }
+/* === CMP === */
+.cmp {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15, 15, 35, 0.98);
+  border-top: 1px solid rgba(108, 92, 231, 0.3);
+  padding: 20px 16px;
+  z-index: 1000;
+}
+.cmp-box {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.cmp-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+.cmp-text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+.cmp-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cmp-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.cmp-reject {
+  background: rgba(108, 92, 231, 0.2);
+  color: var(--text);
+}
+.cmp-accept {
+  background: var(--primary);
+  color: white;
+}
+.cmp-link {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 12px;
+  text-decoration: underline;
+}
+.cmp-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(108, 92, 231, 0.2);
+}
+.cmp-panel label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+@media (max-width: 480px) {
+  .header h1 { font-size: 1.6rem; }
+  .question-text { font-size: 1.1rem; }
+  .answer-btn { padding: 14px 16px; font-size: 0.95rem; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🧠 General Knowledge Quiz</h1>
+  <p>8 questions. Can you get them all right?</p>
+</div>
+<div class="ad-banner" id="ad-top">Advertisement</div>
+<div class="quiz-container">
+  <div class="start-screen" id="start-screen">
+    <h2>Ready to test your knowledge?</h2>
+    <div class="category-tags">
+      <span class="category-tag">🧠 Trivia</span>
+      <span class="category-tag">🌍 World</span>
+      <span class="category-tag">📊 Facts</span>
+    </div>
+    <p style="color: var(--text-muted); margin-bottom: 24px;">Answer 8 questions from various fields. No time limit—think carefully!</p>
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+  </div>
+  <div class="quiz-screen" id="quiz-screen">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+    <div class="question-number" id="question-number">Question 1 of 8</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="answers-grid" id="answers-grid"></div>
+    <div class="explanation" id="explanation" hidden>
+      <div class="explanation-title">💡 Explanation</div>
+      <div class="explanation-text" id="explanation-text"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+  </div>
+  <div class="result-screen" id="result-screen">
+    <div class="result-emoji" id="result-emoji">🏆</div>
+    <div class="result-title" id="result-title">Great job!</div>
+    <div class="result-score" id="result-score">You scored 5 out of 8</div>
+    <div class="result-actions">
+      <button class="action-btn" onclick="restartQuiz()">Try Again</button>
+      <button class="action-btn" onclick="shareResult()">Share Result</button>
+      <a class="action-btn" href="../" style="text-decoration: none;">All Categories</a>
+    </div>
+    <div class="ad-inline" id="ad-inline">Advertisement</div>
+  </div>
+</div>
+<a class="back-link" href="../">← Back to all categories</a>
+<script>
+const questions = [
+  ["What is the capital of Australia?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2, "Canberra was purpose-built as a compromise between Sydney and Melbourne."],
+  ["How many continents are there on Earth?", ["5", "6", "7", "8"], 2, "Seven: Asia, Africa, North America, South America, Antarctica, Europe, Oceania."],
+  ["Which is the largest ocean?", ["Atlantic", "Indian", "Arctic", "Pacific"], 3, "The Pacific covers about 165 million square kilometres."],
+  ["What does 'HTML' stand for?", ["HyperText Markup Language", "High Tech Modern Link", "Home Tool Markup List", "Hyperlink Text Mode"], 0, "HTML is the standard markup language of the web."],
+  ["How many players are on a football (soccer) pitch per team?", ["9", "10", "11", "12"], 2, "Eleven, including the goalkeeper."],
+  ["Which planet is known as the Red Planet?", ["Venus", "Mars", "Jupiter", "Mercury"], 1, "Iron oxide in the soil gives Mars its reddish colour."],
+  ["What is the smallest prime number?", ["0", "1", "2", "3"], 2, "2 is the only even prime number."],
+  ["In which country would you find the Eiffel Tower?", ["Italy", "Belgium", "France", "Spain"], 2, "It stands in Paris, France."]
+];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  if (window.qvTrack) window.qvTrack('quiz_start', { category: 'general-knowledge' });
+  loadQuestion();
+}
+function loadQuestion() {
+  answered = false;
+  const q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+  document.getElementById('question-text').textContent = q[0];
+  document.getElementById('progress-fill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  q[1].forEach((answer, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = answer;
+    btn.onclick = () => selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+  document.getElementById('explanation').hidden = true;
+  document.getElementById('next-btn').style.display = 'none';
+  if (window.qvTrack) window.qvTrack('quiz_question_view', { question: currentQuestion + 1 });
+}
+function selectAnswer(selected, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQuestion];
+  const correct = q[2];
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === correct) b.classList.add('correct');
+    else if (i === selected) b.classList.add('wrong');
+  });
+  if (selected === correct) {
+    score++;
+    if (window.qvTrack) window.qvTrack('quiz_answer', { correct: true });
+  } else {
+    if (window.qvTrack) window.qvTrack('quiz_answer', { correct: false });
+  }
+  document.getElementById('explanation-text').textContent = q[3];
+  document.getElementById('explanation').hidden = false;
+  document.getElementById('next-btn').style.display = 'block';
+}
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion >= questions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('progress-fill').style.width = '100%';
+  const percentage = (score / questions.length) * 100;
+  let emoji = '🏆', title = 'Perfect!';
+  if (percentage === 100) { emoji = '🏆'; title = 'Perfect!'; }
+  else if (percentage >= 75) { emoji = '🌟'; title = 'Excellent!'; }
+  else if (percentage >= 50) { emoji = '👍'; title = 'Good job!'; }
+  else { emoji = '📚'; title = 'Keep learning!'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `You scored ${score} out of ${questions.length}`;
+  if (window.qvTrack) window.qvTrack('quiz_complete', { score, total: questions.length, percentage });
+  if (window.qvAdsAllowed && document.getElementById('ad-inline')) {
+    document.getElementById('ad-inline').classList.remove('hidden');
+  }
+}
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+function shareResult() {
+  const text = `I scored ${score}/${questions.length} on the General Knowledge Quiz! Can you beat me?`;
+  if (navigator.share) {
+    navigator.share({ title: 'QuizVerse Result', text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('Result copied to clipboard!');
+  }
+}
+// === CMP Logic ===
+(function(){
+  var banner = document.getElementById('qv-cmp');
+  var stored = null;
+  try { stored = localStorage.getItem('qv_consent'); } catch(e) {}
+  if (stored) {
+    window.qvConsent = JSON.parse(stored);
+    if (window.qvConsent.analytics) {
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    }
+    if (window.qvConsent.ads && document.getElementById('ad-top')) {
+      document.getElementById('ad-top').classList.remove('hidden');
+      document.getElementById('ad-top').innerHTML = '<!-- AdSense banner will load here -->';
+    }
+  } else {
+    banner.hidden = false;
+  }
+  document.querySelectorAll('[data-cmp]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var action = btn.getAttribute('data-cmp');
+      if (action === 'accept') {
+        window.qvConsent = { analytics: true, ads: true };
+        localStorage.setItem('qv_consent', JSON.stringify(window.qvConsent));
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+        if (document.getElementById('ad-top')) {
+          document.getElementById('ad-top').classList.remove('hidden');
+          document.getElementById('ad-top').innerHTML = '<!-- AdSense banner will load here -->';
+        }
+      } else if (action === 'reject') {
+        window.qvConsent = { analytics: false, ads: false };
+        localStorage.setItem('qv_consent', JSON.stringify(window.qvConsent));
+      } else if (action === 'settings') {
+        document.getElementById('qv-cmp-panel').hidden = false;
+      } else if (action === 'save') {
+        window.qvConsent = {
+          analytics: document.getElementById('qv-c-analytics').checked,
+          ads: document.getElementById('qv-c-ads').checked
+        };
+        localStorage.setItem('qv_consent', JSON.stringify(window.qvConsent));
+        if (window.qvConsent.analytics) {
+          gtag('js', new Date());
+          gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+        }
+        if (window.qvConsent.ads && document.getElementById('ad-top')) {
+          document.getElementById('ad-top').classList.remove('hidden');
+          document.getElementById('ad-top').innerHTML = '<!-- AdSense banner will load here -->';
+        }
+      }
+      banner.hidden = true;
+    });
+  });
+})();
+</script>
+<div id="qv-cmp" class="cmp" hidden>
+  <div class="cmp-box">
+    <p class="cmp-title">Cookies & consent</p>
+    <p class="cmp-text">We use necessary cookies to run the quiz. With your consent we also use analytics cookies to measure traffic and advertising cookies to show ads, which fund this site.</p>
+    <div class="cmp-actions">
+      <button class="cmp-btn cmp-reject" data-cmp="reject">Necessary only</button>
+      <button class="cmp-btn cmp-accept" data-cmp="accept">Accept all</button>
+    </div>
+    <button class="cmp-link" data-cmp="settings">Manage preferences</button>
+    <div class="cmp-panel" id="qv-cmp-panel" hidden>
+      <label><input type="checkbox" id="qv-c-analytics"> Analytics</label>
+      <label><input type="checkbox" id="qv-c-ads"> Advertising</label>
+      <button class="cmp-btn cmp-accept" data-cmp="save">Save choices</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
