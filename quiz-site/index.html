@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizVerse – Sprawdź swoją wiedzę!</title>
+<meta name="description" content="Codzienne quizy z różnych dziedzin. Sprawdź swoją wiedzę i porównaj wynik ze znajomymi!">
+<meta property="og:title" content="QuizVerse – Sprawdź swoją wiedzę!">
+<meta property="og:description" content="Codzienne quizy z różnych dziedzin. Sprawdź swoją wiedzę i porównaj wynik ze znajomymi!">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "QuizVerse",
+  "description": "Interaktywne quizy online z różnych dziedzin wiedzy",
+  "applicationCategory": "EducationalApplication"
+}
+</script>
+<style>
+:root {
+  --primary: #6C5CE7;
+  --primary-dark: #5A4BD1;
+  --success: #00B894;
+  --danger: #FF7675;
+  --warning: #FDCB6E;
+  --bg: #0F0F23;
+  --card: #1A1A3E;
+  --text: #E8E8F0;
+  --text-muted: #9898B8;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+/* === HEADER === */
+.header {
+  text-align: center;
+  padding: 24px 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+.header h1 {
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--primary), #A29BFE);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+/* === AD PLACEHOLDER (top banner) === */
+.ad-banner {
+  width: 100%;
+  max-width: 728px;
+  height: 90px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, #1a1a3e, #252550);
+  border: 1px dashed #6C5CE7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* === QUIZ CONTAINER === */
+.quiz-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 720px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+/* === SCREEN: START === */
+.start-screen { text-align: center; }
+.start-screen h2 { margin-bottom: 8px; font-size: 1.4rem; }
+.start-screen .category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0;
+}
+.category-tag {
+  background: rgba(108,92,231,0.2);
+  color: #A29BFE;
+  border: 1px solid rgba(108,92,231,0.3);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.category-tag:hover, .category-tag.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.btn {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 36px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 12px;
+}
+.btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+.btn-secondary:hover { background: rgba(108,92,231,0.1); }
+
+/* === SCREEN: QUESTION === */
+.question-screen { display: none; }
+.progress-bar {
+  height: 6px;
+  background: #2D2D5E;
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.question-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.answers { display: flex; flex-direction: column; gap: 10px; }
+.answer-btn {
+  background: #252550;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 1rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.answer-btn:hover { border-color: var(--primary); background: #2D2D5E; }
+.answer-btn.selected { border-color: var(--primary); background: rgba(108,92,231,0.2); }
+.answer-btn.correct { border-color: var(--success); background: rgba(0,184,148,0.2); }
+.answer-btn.incorrect { border-color: var(--danger); background: rgba(255,118,117,0.2); }
+.answer-btn:disabled { cursor: default; }
+
+.feedback {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: center;
+  display: none;
+}
+.feedback.correct { background: rgba(0,184,148,0.15); color: var(--success); display: block; }
+.feedback.incorrect { background: rgba(255,118,117,0.15); color: var(--danger); display: block; }
+
+/* === SCREEN: RESULT === */
+.result-screen { display: none; text-align: center; }
+.result-screen h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.result-emoji { font-size: 4rem; margin: 16px 0; }
+.result-score {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--success), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.result-stats { color: var(--text-muted); margin: 12px 0; }
+.share-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.share-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.share-btn:hover { transform: translateY(-1px); }
+.share-tw { background: #1DA1F2; color: white; }
+.share-fb { background: #1877F2; color: white; }
+.share-copy { background: #2D2D5E; color: var(--text); }
+
+/* === AD BETWEEN QUESTIONS === */
+.ad-inline {
+  width: 100%;
+  max-width: 720px;
+  min-height: 250px;
+  margin: 20px auto;
+  background: linear-gradient(135deg, #1a1a3e, #252550);
+  border: 1px dashed #6C5CE7;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* === FOOTER === */
+.footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 20px 0;
+  width: 100%;
+  max-width: 720px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 500px) {
+  .quiz-container { padding: 20px 16px; }
+  .header h1 { font-size: 1.5rem; }
+  .question-text { font-size: 1.1rem; }
+  .result-score { font-size: 2.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧠 QuizVerse</h1>
+  <p>Codzienna dawka wiedzy – sprawdź się!</p>
+</div>
+
+<div class="ad-banner">📢 Miejsce na reklamę (728×90) – AdSense</div>
+
+<div class="quiz-container">
+
+  <!-- START SCREEN -->
+  <div class="start-screen" id="startScreen">
+    <h2>Wybierz kategorię i rozpocznij quiz!</h2>
+    <div class="category-tags" id="categoryTags">
+      <span class="category-tag active" data-cat="all">🎲 Wszystkie</span>
+      <span class="category-tag" data-cat="science">🔬 Nauka</span>
+      <span class="category-tag" data-cat="history">📜 Historia</span>
+      <span class="category-tag" data-cat="geography">🌍 Geografia</span>
+      <span class="category-tag" data-cat="popculture">🎬 Popkultura</span>
+      <span class="category-tag" data-cat="tech">💻 Technologia</span>
+    </div>
+    <button class="btn" onclick="startQuiz()">Rozpocznij quiz 🚀</button>
+    <p style="margin-top:12px;font-size:0.8rem;color:var(--text-muted);">10 pytań • ~3 minuty</p>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div class="question-screen" id="questionScreen">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="answers" id="answersContainer"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="nextBtn" style="display:none;" onclick="nextQuestion()">Dalej →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <h2>Twój wynik</h2>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-stats" id="resultStats"></div>
+    <div class="share-buttons">
+      <button class="share-btn share-tw" onclick="shareTwitter()">🐦 Udostępnij na X</button>
+      <button class="share-btn share-fb" onclick="shareFacebook()">📘 Facebook</button>
+      <button class="share-btn share-copy" onclick="copyResult()">📋 Kopiuj wynik</button>
+    </div>
+    <button class="btn" onclick="resetQuiz()">Zagraj jeszcze raz 🔄</button>
+  </div>
+
+</div>
+
+<div class="ad-inline" id="adInline">📢 Miejsce na reklamę (300×250) – AdSense</div>
+
+<div class="footer">
+  <p>© 2026 QuizVerse • Nowy quiz codziennie • <a href="#" style="color:var(--primary);">Polityka prywatności</a></p>
+</div>
+
+<script>
+// ==================== QUIZ ENGINE ====================
+
+const ALL_QUESTIONS = [
+  // Science
+  { cat: 'science', q: 'Jaki pierwiastek ma symbol chemiczny "O"?', a: ['Wodór', 'Tlen', 'Azot', 'Węgiel'], correct: 1, explain: 'Tlen (Oxygenium) – pierwiastek o liczbie atomowej 8.' },
+  { cat: 'science', q: 'Ile kości ma dorosły człowiek?', a: ['186', '206', '226', '246'], correct: 1, explain: 'Dorosły człowiek ma 206 kości. Niemowlęta mają ich około 300.' },
+  { cat: 'science', q: 'Która planeta jest największa w Układzie Słonecznym?', a: ['Mars', 'Saturn', 'Jowisz', 'Neptun'], correct: 2, explain: 'Jowisz – jego średnica to 139 820 km, 11 razy więcej niż Ziemia.' },
+  { cat: 'science', q: 'Czym jest DNA?', a: ['Białkiem', 'Kwasem dezoksyrybonukleinowym', 'Cukrem', 'Tłuszczem'], correct: 1, explain: 'DNA (kwas dezoksyrybonukleinowy) przechowuje informację genetyczną.' },
+
+  // History
+  { cat: 'history', q: 'W którym roku upadło Cesarstwo Rzymskie (zachodnie)?', a: ['395 r.', '410 r.', '476 r.', '509 r.'], correct: 2, explain: '476 r. n.e. – upadek ostatniego cesarza Romulusa Augustulusa.' },
+  { cat: 'history', q: 'Kto był pierwszym królem Polski?', a: ['Mieszko I', 'Bolesław Chrobry', 'Kazimierz Wielki', 'Władysław Jagiełło'], correct: 1, explain: 'Bolesław Chrobry – koronowany na pierwszego króla Polski w 1025 r.' },
+  { cat: 'history', q: 'W którym roku wybuchła II wojna światowa?', a: ['1937', '1938', '1939', '1940'], correct: 2, explain: '1 września 1939 r. – atak Niemiec na Polskę.' },
+
+  // Geography
+  { cat: 'geography', q: 'Jaka jest najdłuższa rzeka świata?', a: ['Nil', 'Amazonka', 'Jangcy', 'Missisipi'], correct: 0, explain: 'Nil – ok. 6650 km długości, płynie przez 11 krajów Afryki.' },
+  { cat: 'geography', q: 'Stolicą Australii jest:', a: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], correct: 2, explain: 'Canberra – celowo zbudowana stolica, wybrana jako kompromis między Sydney a Melbourne.' },
+  { cat: 'geography', q: 'Ile jest kontynentów na Ziemi (wg modelu 7-kontynentalnego)?', a: ['5', '6', '7', '8'], correct: 2, explain: '7 kontynentów: Afryka, Ameryka Płn., Ameryka Płd., Antarktyda, Azja, Australia, Europa.' },
+
+  // Pop Culture
+  { cat: 'popculture', q: 'Który film zdobył najwięcej Oscarów w historii (11)?', a: ['Władca Pierścieni: Powrót króla', 'Titanic', 'Ben-Hur', 'Wszystkie powyższe'], correct: 3, explain: 'Wszystkie trzy filmy zdobyły po 11 Oscarów.' },
+  { cat: 'popculture', q: 'Jak nazywa się główny bohater serii "Wiedźmin"?', a: ['Geralt z Rivii', 'Jaskier', 'Vesemir', 'Lambert'], correct: 0, explain: 'Geralt z Rivii – wiedźmin, bohater książek Sapkowskiego i gier CD Projekt Red.' },
+
+  // Tech
+  { cat: 'tech', q: 'Co oznacza skrót "AI"?', a: ['Automatic Interface', 'Artificial Intelligence', 'Advanced Integration', 'Analog Input'], correct: 1, explain: 'Artificial Intelligence (sztuczna inteligencja) – dziedzina informatyki.' },
+  { cat: 'tech', q: 'Który język programowania jest najczęściej używany do tworzenia stron WWW (frontend)?', a: ['Python', 'Java', 'JavaScript', 'C++'], correct: 2, explain: 'JavaScript – dominuje w frontendzie (React, Vue, Angular).' },
+  { cat: 'tech', q: 'Co to jest "chmura obliczeniowa"?', a: ['Pogodowy model komputerowy', 'Zdalne serwery i usługi', 'Program do rysowania', 'Rodzaj procesora'], correct: 1, explain: 'Cloud computing – zdalne serwery, przechowywanie i przetwarzanie danych.' },
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let selectedCat = 'all';
+
+// Category selection
+document.getElementById('categoryTags').addEventListener('click', (e) => {
+  if (e.target.classList.contains('category-tag')) {
+    document.querySelectorAll('.category-tag').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    selectedCat = e.target.dataset.cat;
+  }
+});
+
+function startQuiz() {
+  let pool = selectedCat === 'all'
+    ? [...ALL_QUESTIONS]
+    : ALL_QUESTIONS.filter(q => q.cat === selectedCat);
+
+  // Shuffle
+  pool.sort(() => Math.random() - 0.5);
+  currentQuestions = pool.slice(0, 10);
+  currentIndex = 0;
+  score = 0;
+
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('questionScreen').style.display = 'block';
+  document.getElementById('adInline').style.display = 'flex';
+
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+    return;
+  }
+
+  const q = currentQuestions[currentIndex];
+  document.getElementById('questionText').textContent = `Pytanie ${currentIndex + 1}/${currentQuestions.length}: ${q.q}`;
+  document.getElementById('progressFill').style.width = `${((currentIndex) / currentQuestions.length) * 100}%`;
+
+  const answersContainer = document.getElementById('answersContainer');
+  answersContainer.innerHTML = '';
+
+  // Shuffle answers
+  const shuffled = q.a.map((text, i) => ({ text, isCorrect: i === q.correct })).sort(() => Math.random() - 0.5);
+
+  shuffled.forEach((ans, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = ans.text;
+    btn.onclick = () => selectAnswer(idx, ans.isCorrect);
+    answersContainer.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(idx, isCorrect) {
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const q = currentQuestions[currentIndex];
+  const correctIdx = Array.from(buttons).findIndex(b => b.textContent === q.a[q.correct]);
+
+  buttons[correctIdx].classList.add('correct');
+  if (!isCorrect) {
+    buttons[idx].classList.add('incorrect');
+  } else {
+    score++;
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.textContent = isCorrect ? '✅ Poprawnie! ' + q.explain : '❌ Niepoprawnie. ' + q.explain;
+  fb.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+  fb.style.display = 'block';
+
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  currentIndex++;
+
+  // Show ad after every 3 questions
+  if (currentIndex > 0 && currentIndex % 3 === 0 && currentIndex < currentQuestions.length) {
+    document.getElementById('adInline').style.display = 'flex';
+  } else {
+    document.getElementById('adInline').style.display = 'none';
+  }
+
+  showQuestion();
+}
+
+function showResult() {
+  document.getElementById('questionScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('adInline').style.display = 'none';
+
+  const pct = (score / currentQuestions.length) * 100;
+  document.getElementById('resultScore').textContent = `${score}/${currentQuestions.length}`;
+
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = 'Perfekcyjny wynik! Jesteś geniuszem!'; }
+  else if (pct >= 80) { emoji = '🌟'; msg = 'Świetny wynik! Brawo!'; }
+  else if (pct >= 60) { emoji = '👍'; msg = 'Dobry wynik! Całkiem nieźle!'; }
+  else if (pct >= 40) { emoji = '🤔'; msg = 'Nie jest źle, ale może być lepiej!'; }
+  else { emoji = '📚'; msg = 'Czas nadrobić wiedzę! Spróbuj jeszcze raz.'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultStats').textContent = msg;
+
+  // Track event (placeholder for analytics)
+  if (typeof gtag === 'function') {
+    gtag('event', 'quiz_complete', { score, total: currentQuestions.length, category: selectedCat });
+  }
+}
+
+function resetQuiz() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+}
+
+function shareTwitter() {
+  const pct = Math.round((score / currentQuestions.length) * 100);
+  const text = `🧠 W QuizVerse zdobyłem ${score}/${currentQuestions.length} (${pct}%)! Sprawdź się: `;
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(location.href)}`, '_blank');
+}
+
+function shareFacebook() {
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}`, '_blank');
+}
+
+function copyResult() {
+  const pct = Math.round((score / currentQuestions.length) * 100);
+  navigator.clipboard.writeText(`🧠 QuizVerse: ${score}/${currentQuestions.length} (${pct}%)! Zagraj na ${location.href}`);
+  alert('Wynik skopiowany! 📋');
+}
+</script>
+</body>
+</html>
