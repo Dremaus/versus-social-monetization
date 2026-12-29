@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Versus — Tygodniowy Dashboard Wydajności</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1a2433;--muted:#64748b;--accent:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--border:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:1.4rem}
+.sub{color:var(--muted);font-size:.85rem}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:.9rem}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.kpi-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.kpi-value{font-size:1.5rem;font-weight:700;margin:4px 0}
+.kpi-change{font-size:.78rem}
+.positive{color:var(--ok)}.negative{color:var(--bad)}
+.charts{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.charts{grid-template-columns:1fr 1fr}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.chart-card h2{font-size:.95rem;margin-bottom:10px}
+.chart-box{height:260px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:.85rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{cursor:pointer;background:#f8fafc;white-space:nowrap}
+th:hover{background:#eef2f7}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+.alert{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.85rem;border:1px solid}
+.alert.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.alert.bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+footer{margin-top:14px;color:var(--muted);font-size:.78rem;text-align:center}
+@media print{body{background:#fff;padding:0}.kpi{box-shadow:none}.chart-box{height:200px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Versus — Tygodniowy Dashboard Wydajności</h1>
+<div class="sub" id="sub">Tydzień 2026-W52 · dane przykładowe (sample)</div></div>
+<div class="filters">
+<select id="weekSel"></select>
+<select id="platformSel"><option value="all">Wszystkie platformy</option></select>
+</div>
+</header>
+<section id="alerts"></section>
+<section class="kpi-row">
+<div class="kpi"><div class="kpi-label">Przychód / tydzień</div><div class="kpi-value" id="k-rev">—</div><div class="kpi-change" id="k-rev-ch">—</div></div>
+<div class="kpi"><div class="kpi-label">Przychód / dzień</div><div class="kpi-value" id="k-day">—</div><div class="kpi-change" id="k-day-ch">cel: 100 EUR</div></div>
+<div class="kpi"><div class="kpi-label">Wyświetlenia</div><div class="kpi-value" id="k-views">—</div><div class="kpi-change" id="k-views-ch">—</div></div>
+<div class="kpi"><div class="kpi-label">Średni RPM</div><div class="kpi-value" id="k-rpm">—</div><div class="kpi-change" id="k-rpm-ch">cel: ≥3 EUR</div></div>
+<div class="kpi"><div class="kpi-label">Subskrybenci YT#1</div><div class="kpi-value" id="k-subs">—</div><div class="kpi-change" id="k-subs-ch">prog YPP: 1000</div></div>
+</section>
+<section class="charts">
+<div class="chart-card full"><h2>Przychód vs cel (EUR/tydzień)</h2><div class="chart-box"><canvas id="cRev"></canvas></div></div>
+<div class="chart-card"><h2>Rozkład przychodu per platforma (EUR)</h2><div class="chart-box"><canvas id="cSplit"></canvas></div></div>
+<div class="chart-card"><h2>Wyświetlenia per platforma (tys.)</h2><div class="chart-box"><canvas id="cViews"></canvas></div></div>
+<div class="chart-card"><h2>RPM per platforma (EUR) vs benchmark</h2><div class="chart-box"><canvas id="cRpm"></canvas></div></div>
+<div class="chart-card"><h2>Subskrybenci YT#1 vs próg YPP</h2><div class="chart-box"><canvas id="cSubs"></canvas></div></div>
+</section>
+<section style="margin-top:16px">
+<table id="tbl"><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table>
+</section>
+<footer>Dane przykładowe — po podłączeniu API (YouTube Analytics, AdSense, IG Graph) generowane automatycznie. Tygodniowo: PDF + CSV + email.</footer>
+</div>
+<script>
+const PLATFORMS=["YouTube #1","YouTube #2 (Shorts)","Instagram","TikTok","LinkedIn","Strona z quizami"];
+const BENCH={"YouTube #1":4,"YouTube #2 (Shorts)":0.7,"Instagram":1.5,"TikTok":0.35,"LinkedIn":10,"Strona z quizami":3};
+const GOAL=700, YPP=1000, YPP_DEADLINE="2027-02-01";
+const rand=(a,b)=>a+Math.random()*(b-a);
+const seedW=[];
+const DATA={weeks:[],rows:{}};
+for(let w=44;w<=52;w++){
+  if(!seedW[w])seedW[w]=PLATFORMS.map(()=>({v:rand(0.7,1.3),r:rand(0.75,1.25),s:rand(0.8,1.25)}));
+}
+for(let w=44;w<=52;w++){
+  const grow=Math.pow(1.09,w-44);
+  const rows=PLATFORMS.map((p,i)=>{
+    const base={"YouTube #1":14000,"YouTube #2 (Shorts)":40000,"Instagram":9000,"TikTok":20000,"LinkedIn":3000,"Strona z quizami":12000}[p];
+    const views=Math.round(base*grow*seedW[w][i].v);
+    const rpm=BENCH[p]*seedW[w][i].r;
+    const rev=Math.round(views/1000*rpm);
+    return{platform:p,views,rpm:+rpm.toFixed(2),rev};
+  });
+  DATA.weeks.push({week:w,label:`2026-W${w}`,rev:rows.reduce((s,r)=>s+r.rev,0),subs:Math.round(380*grow*seedW[w][0].s),rows};
+}
+const charts={};
+function fmt(n){return n.toLocaleString("pl-PL")}
+function pct(cur,prev){if(!prev)return null;return ((cur-prev)/prev*100)}
+function renderWeeks(){const sel=document.getElementById("weekSel");sel.innerHTML=DATA.weeks.map((x,i)=>`<option value="${i}">${x.label}</option>`).join("");sel.value=DATA.weeks.length-1}
+function renderPlatforms(){const sel=document.getElementById("platformSel");sel.innerHTML=`<option value="all">Wszystkie platformy</option>`+PLATFORMS.map(p=>`<option>${p}</option>`).join("")}
+function alertBox(msg,cls){return `<div class="alert ${cls}">${msg}</div>`}
+function renderAlerts(week,prev,filtered){
+  let html="";const drop=pct(week.rev,prev.rev);
+  if(drop!==null&&drop<-20)html+=alertBox(`⚠️ Spadek przychodu ${drop.toFixed(1)}% WoW — realokacja treści na zwycięskie formaty.`,drop<-50?"bad":"warn");
+  if(week.rev<500)html+=alertBox("🔴 Przychód < 500 EUR/tydz. — przegląd strategii (cel: 700 EUR).","bad");
+  const rpmAvg=filtered.reduce((s,r)=>s+r.rpm,0)/filtered.length;
+  const bm=filtered.reduce((s,r)=>s+BENCH[r.platform],0)/filtered.length;
+  if(rpmAvg<0.8*bm)html+=alertBox(`⚠️ Średni RPM ${rpmAvg.toFixed(2)} EUR < 80% benchmarku ${bm.toFixed(2)} EUR — test formatów reklam.","warn");
+  const weeksLeft=Math.ceil((new Date(YPP_DEADLINE)-new Date("2026-12-29"))/(7*864e5));
+  if(week.subs<YPP)html+=alertBox(`⏳ YT#1: ${week.subs}/${YPP} subskrybentów. ${weeksLeft} tyg. do podwojenia progów YPP (1.02.2027) — nacisk na YouTube.`,week.subs<YPP*0.6?"bad":"warn");
+  document.getElementById("alerts").innerHTML=html||alertBox("✅ Brak alertów — wszystkie KPI w normie.","ok").replace("alert ok","alert");
+}
+function renderKPIs(week,prev,filtered){
+  const rev=filtered.reduce((s,r)=>s+r.rev,0),views=filtered.reduce((s,r)=>s+r.views,0);
+  const rpm=views?rev/(views/1000):0;
+  document.getElementById("k-rev").textContent=rev+" EUR";
+  document.getElementById("k-day").textContent=(rev/7).toFixed(1)+" EUR";
+  document.getElementById("k-views").textContent=fmt(views);
+  document.getElementById("k-rpm").textContent=rpm.toFixed(2)+" EUR";
+  document.getElementById("k-subs").textContent=fmt(week.subs);
+  const p=prev?pct(rev,filtered.reduce((s,r,i)=>s+0,0)||null):null;
+  if(prev){const prevFiltered=PLATFORMS.map(pp=>prev.rows.find(r=>r.platform===pp)).filter(Boolean).filter(r=>!window.filtPlat||r.platform===window.filtPlat);const prevRev=prevFiltered.reduce((s,r)=>s+r.rev,0);const d=pct(rev,prevRev);const el=document.getElementById("k-rev-ch");el.textContent=(d>=0?"+":"")+d.toFixed(1)+"% vs poprzedni tydzień";el.className="kpi-change "+(d>=0?"positive":"negative")}
+  const spd=document.getElementById("k-day-ch");spd.textContent="cel: 100 EUR · "+((rev/7)>=100?"✅ osiągnięty":"⚠️ poniżej")
+}
+function chartDefaults(){Chart.defaults.font.size=11;Chart.defaults.color="#64748b"}
+function renderCharts(week){
+  Object.values(charts).forEach(c=>c&&c.destroy());
+  const labels=DATA.weeks.map(x=>x.label);
+  const mk=(id,cfg)=>{const el=document.getElementById(id);if(el)charts[id]=new Chart(el,cfg)};
+  mk("cRev",{type:"line",data:{labels,datasets:[{label:"Przychód (EUR)",data:DATA.weeks.map(x=>x.rev),borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.12)",fill:true,tension:.3},{label:"Cel 700 EUR",data:labels.map(()=>GOAL),borderColor:"#dc2626",borderDash:[6,4],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false}});
+  const rows=window.filtPlat?week.rows.filter(r=>r.platform===window.filtPlat):week.rows;
+  mk("cSplit",{type:"bar",data:{labels:rows.map(r=>r.platform),datasets:[{label:"EUR",data:rows.map(r=>r.rev),backgroundColor:["#dc2626","#f87171","#d946ef","#111827","#2563eb","#16a34a"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  const seen=window.filtPlat?[window.filtPlat]:PLATFORMS;
+  mk("cViews",{type:"line",data:{labels,datasets:seen.map(p=>({label:p,data:DATA.weeks.map(x=>x.rows.find(r=>r.platform===p).views/1000),tension:.3,pointRadius:2}))},options:{responsive:true,maintainAspectRatio:false}});
+  mk("cRpm",{type:"bar",data:{labels:rows.map(r=>r.platform),datasets:[{label:"RPM (EUR)",data:rows.map(r=>r.rpm),backgroundColor:"#2563eb"},{label:"Benchmark",data:rows.map(r=>BENCH[r.platform]),backgroundColor:"#cbd5e1"}]},options:{responsive:true,maintainAspectRatio:false}});
+  mk("cSubs",{type:"line",data:{labels,datasets:[{label:"Subskrybenci YT#1",data:DATA.weeks.map(x=>x.subs),borderColor:"#16a34a",fill:true,backgroundColor:"rgba(22,163,74,.12)",tension:.3},{label:"Próg YPP 1000",data:labels.map(()=>YPP),borderColor:"#dc2626",borderDash:[6,4],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false}});
+}
+function renderTable(week){
+  const cols=["platform","views","rpm","rev","status"];
+  const th=document.getElementById("thead");th.innerHTML=""+cols.map(c=>`<th data-c="${c}">${{platform:"Platforma",views:"Wyświetlenia",rpm:"RPM (EUR)",rev:"Przychód (EUR)",status:"Status"}[c]}</th>`).join("");
+  const tb=document.getElementById("tbody");
+  const rows=window.filtPlat?week.rows.filter(r=>r.platform===window.filtPlat):week.rows;
+  const prevWeek=DATA.weeks[DATA.weeks.indexOf(week)-1];
+  tb.innerHTML=rows.map(r=>{const prev=prevWeek?prevWeek.rows.find(x=>x.platform===r.platform):null;const d=prev?pct(r.views,prev.views):null;const st=r.rpm>=0.8*BENCH[r.platform]?"<span class='badge ok'>OK</span>":"<span class='badge warn'>RPM poniżej 80%</span>";return `<tr><td>${r.platform}</td><td>${fmt(r.views)}${d!==null?` <span class="kpi-change ${d>=0?'positive':'negative'}">${d>=0?'+':''}${d.toFixed(1)}%</span>`:""}</td><td>${r.rpm.toFixed(2)}</td><td>${r.rev}</td><td>${st}</td></tr>`}).join("");
+  th.querySelectorAll("th").forEach(h=>h.onclick=()=>{const c=h.dataset.c;const arr=[...tb.children];const idx=cols.indexOf(c);arr.sort((a,b)=>{const x=a.children[idx].textContent.replace(/[^0-9.,-]/g,"").replace(",",".");const y=b.children[idx].textContent.replace(/[^0-9.,-]/g,"").replace(",",".");if(isNaN(x)||x==="")return a.children[idx].textContent.localeCompare(b.children[idx].textContent,"pl");return (parseFloat(x)-parseFloat(y))*(window.asc?-1:1)});window.asc=!window.asc;arr.forEach(tr=>tb.appendChild(tr))})
+}
+function update(){
+  const wi=+document.getElementById("weekSel").value;
+  const week=DATA.weeks[wi];const prev=DATA.weeks[wi-1];
+  window.filtPlat=document.getElementById("platformSel").value==="all"?null:document.getElementById("platformSel").value;
+  const filtered=window.filtPlat?week.rows.filter(r=>r.platform===window.filtPlat):week.rows;
+  document.getElementById("sub").textContent=`${week.label} · dane przykładowe (sample)`;
+  renderAlerts(week,prev,filtered);renderKPIs(week,prev,filtered);renderCharts(week);renderTable(week);
+}
+renderWeeks();renderPlatforms();chartDefaults();
+document.getElementById("weekSel").onchange=update;
+document.getElementById("platformSel").onchange=update;
+update();
+</script>
+</body>
+</html>
